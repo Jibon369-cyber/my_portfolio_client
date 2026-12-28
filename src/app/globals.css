@@ -1,26 +1,529 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-grid: var(--grid);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  /* next/font exposes --font-geist-* on <html>. Define the Tailwind font
+     tokens here, outside @theme, so they always resolve to a real stack.
+     A self-referential --font-sans would make the browser fall back to the
+     default serif. */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --background: #f7f7f2;
+  --foreground: #141613;
+  --card: #ffffff;
+  --card-foreground: #141613;
+  --popover: #ffffff;
+  --popover-foreground: #141613;
+  --primary: #141613;
+  --primary-foreground: #f7f7f2;
+  --secondary: #ecece4;
+  --secondary-foreground: #141613;
+  --muted: #ecece4;
+  --muted-foreground: #5d6259;
+  --accent: #ecece4;
+  --accent-foreground: #141613;
+  --destructive: #b42318;
+  --border: #dcded3;
+  --input: #d4d6ca;
+  --ring: #0f7a3d;
+
+  --brand: #0f7a3d;
+  --brand-foreground: #ffffff;
+  --brand-soft: #e2f3e7;
+  --grid: rgba(20, 22, 19, 0.055);
+
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: #0a0c0a;
+  --foreground: #f1f3ec;
+  --card: #111410;
+  --card-foreground: #f1f3ec;
+  --popover: #111410;
+  --popover-foreground: #f1f3ec;
+  --primary: #f1f3ec;
+  --primary-foreground: #0a0c0a;
+  --secondary: #1b1f1a;
+  --secondary-foreground: #f1f3ec;
+  --muted: #1b1f1a;
+  --muted-foreground: #a4aa9d;
+  --accent: #1b1f1a;
+  --accent-foreground: #f1f3ec;
+  --destructive: #ff8a7a;
+  --border: #272c25;
+  --input: #333a31;
+  --ring: #7bf1a8;
+
+  --brand: #7bf1a8;
+  --brand-foreground: #07130b;
+  --brand-soft: #12251a;
+  --grid: rgba(241, 243, 236, 0.06);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--brand);
+    color: var(--brand-foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .container-page {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .section {
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 9999px;
+    background: var(--brand);
+    box-shadow: 0 0 0 3px var(--brand-soft);
+  }
+
+  .btn {
+    @apply inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium whitespace-nowrap transition-colors;
+  }
+
+  .btn svg {
+    @apply size-4 shrink-0;
+  }
+
+  .btn-primary {
+    background: var(--brand);
+    color: var(--brand-foreground);
+  }
+
+  .btn-primary:hover {
+    background: color-mix(in oklab, var(--brand), var(--foreground) 12%);
+  }
+
+  .btn-solid {
+    background: var(--foreground);
+    color: var(--background);
+  }
+
+  .btn-solid:hover {
+    background: color-mix(in oklab, var(--foreground), var(--background) 15%);
+  }
+
+  .btn-outline {
+    border: 1px solid var(--border);
+    background: color-mix(in oklab, var(--card), transparent 20%);
+    color: var(--foreground);
+  }
+
+  .btn-outline:hover {
+    border-color: color-mix(in oklab, var(--border), var(--foreground) 25%);
+    background: var(--muted);
+  }
+
+  .btn-ghost {
+    color: var(--muted-foreground);
+  }
+
+  .btn-ghost:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  .btn-sm {
+    @apply h-9 px-4 text-[0.8125rem];
+  }
+
+  .tag {
+    @apply inline-flex items-center rounded-full border px-2.5 py-1 text-[0.6875rem] font-medium whitespace-nowrap;
+    border-color: var(--border);
+    background: color-mix(in oklab, var(--card), transparent 15%);
+    color: var(--muted-foreground);
+  }
+
+  .tag-brand {
+    border-color: color-mix(in oklab, var(--brand), transparent 65%);
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .card-surface {
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--card);
+  }
+
+  .card-hover {
+    transition:
+      transform 220ms ease,
+      border-color 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklab, var(--border), var(--foreground) 18%);
+    box-shadow: 0 18px 50px -30px rgba(0, 0, 0, 0.45);
+  }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .dot-bg {
+    background-image: radial-gradient(var(--grid) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 500;
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--brand), transparent 35%);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 180ms ease;
+  }
+
+  .link-arrow:hover {
+    text-decoration-color: var(--brand);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+  }
+
+  .animate-fade-up {
+    animation: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-fade-up-delay-1 {
+    animation: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+  }
+
+  .animate-fade-up-delay-2 {
+    animation: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  }
+
+  .animate-fade-up-delay-3 {
+    animation: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) 270ms both;
+  }
+
+  .status-dot {
+    position: relative;
+    display: inline-flex;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--brand);
+  }
+
+  .status-dot::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    border: 1px solid var(--brand);
+    opacity: 0.5;
+    animation: status-pulse 2.4s ease-out infinite;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes status-pulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+  70% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* Long-form article and case study typography */
+.prose-portfolio {
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+
+.prose-portfolio > * + * {
+  margin-top: 1.25rem;
+}
+
+.prose-portfolio h2 {
+  margin-top: 2.75rem;
+  font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.prose-portfolio h3 {
+  margin-top: 2rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.prose-portfolio p {
+  color: color-mix(in oklab, var(--foreground), var(--background) 14%);
+}
+
+.prose-portfolio strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.prose-portfolio a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-portfolio ul {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 0;
+  list-style: none;
+}
+
+.prose-portfolio ul li {
+  position: relative;
+  padding-left: 1.4rem;
+  color: color-mix(in oklab, var(--foreground), var(--background) 14%);
+}
+
+.prose-portfolio ul li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 9999px;
+  background: var(--brand);
+}
+
+.prose-portfolio blockquote {
+  border-left: 3px solid var(--brand);
+  padding-left: 1.25rem;
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
+.prose-portfolio code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.875em;
+  border-radius: 0.35rem;
+  background: var(--muted);
+  padding: 0.15rem 0.35rem;
+}
+
+/* Code inside a <pre> block is not inline code: remove the chip styling. */
+.prose-portfolio pre code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+.code-block {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: #0b0d0b;
+  color: #e8f0e6;
+  padding: 1.1rem 1.25rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+.code-block code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* Print: used by /resume */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-block {
+    break-inside: avoid;
+  }
+
+  a {
+    color: #111111 !important;
+    text-decoration: none !important;
+  }
+
+  .print-card {
+    border-color: #d4d4d4 !important;
+    background: #ffffff !important;
+  }
 }
